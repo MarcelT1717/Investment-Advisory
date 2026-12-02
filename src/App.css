@@ -3098,21 +3098,29 @@ section {
   padding: 100px 0;
 }
 
-/* Organic torn-edge transition (feTurbulence + feDisplacementMap) instead
-   of a plain gradient — a rough, irregular boundary between the dark
-   section above and this light one, like torn paper or smoke. */
-.torn-divider {
+/* Scroll-driven dark ↔ light seams (see useScrollColorFade.js). The hook
+   paints both sections the same interpolated color and sets --seam-p
+   (0 → 1) on each; the outgoing section's content dims and the incoming
+   section's content comes up to full strength as the fade completes. */
+.scroll-fade-upper > .container {
+  opacity: calc(1 - 0.75 * var(--seam-p, 0));
+}
+
+.scroll-fade-lower > .container {
+  opacity: calc(0.25 + 0.75 * var(--seam-p, 1));
+}
+
+/* Top of the final CTA photo starts solid in the same dark the portfolio
+   section fades to, then clears to reveal the photo. */
+.final-cta-top-fade {
   position: absolute;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 90px;
-  z-index: 1;
+  right: 0;
+  height: 200px;
+  background: linear-gradient(to bottom, rgb(8, 10, 14) 0%, rgba(8, 10, 14, 0) 100%);
   pointer-events: none;
-}
-
-@media (max-width: 640px) {
-  .torn-divider { height: 56px; }
+  z-index: 1;
 }
 
 /* Stock-chart-line divider at the dark → light seam, instead of a plain
@@ -8848,14 +8856,6 @@ section {
   color: var(--sentiment-positive);
 }
 
-/* Technical Indicators grid — reuses .about-info-card for the card shell */
-.indicator-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
-
-@media (max-width: 900px) { .indicator-grid { grid-template-columns: 1fr; } }
 /* Long-form entries — figure on top, full-width reading column below. */
 .academy-detail-grid--stacked {
   grid-template-columns: 1fr;
@@ -9014,6 +9014,14 @@ section {
   color: var(--text-secondary);
 }
 
+/* Technical Indicators grid — reuses .about-info-card for the card shell */
+.indicator-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 900px) { .indicator-grid { grid-template-columns: 1fr; } }
 
 .indicator-card-tag-row {
   margin-bottom: 14px;

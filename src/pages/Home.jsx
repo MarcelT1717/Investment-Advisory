@@ -9,6 +9,7 @@ import { useConsultation } from '../context/ConsultationContext';
 import { insights } from '../lib/insightsData';
 import { services } from '../lib/servicesData';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import { useScrollColorFade } from '../hooks/useScrollColorFade';
 
 // Sample holdings for illustration only — not live prices or advice
 const portfolio = [
@@ -110,6 +111,11 @@ const Home = () => {
   }, []);
   const [finalCtaRef, finalCtaVisible] = useScrollReveal();
 
+  // Dark ↔ light seams: the background color itself shifts as you scroll
+  // through each boundary, so there's no visible edge (see useScrollColorFade).
+  useScrollColorFade(offerRef, firmRef, { from: [8, 10, 14], to: [255, 255, 255] });
+  useScrollColorFade(portfolioRef, finalCtaRef, { from: [255, 255, 255], to: [8, 10, 14], paintLower: false });
+
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -147,7 +153,7 @@ const Home = () => {
       {/* What We Offer — tabbed services showcase, moved here to sit right
           under the hero instead of the old story-card slider. Dark-band so
           it's flush against the hero with no gap (both dark). */}
-      <section className="dark-band offer-section" ref={offerRef}>
+      <section className="dark-band offer-section scroll-fade-upper" ref={offerRef}>
         <div className="hero-glow-blob hero-glow-blob-1" style={{ opacity: 0.35 }}></div>
         <div className="container">
           <div className={`offer-eyebrow reveal-section ${offerVisible ? 'revealed' : ''}`}>
@@ -187,18 +193,10 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Our Firm — image/text intro. Organic torn-edge transition up top
-          instead of a plain gradient (see .torn-divider). */}
-      <section className="firm-section" ref={firmRef}>
-        <svg className="torn-divider" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <filter id="tornEdgeFilter" x="-20%" y="-50%" width="140%" height="200%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="12" result="noise" />
-              <feDisplacementMap in="SourceGraphic" in2="noise" scale="55" xChannelSelector="R" yChannelSelector="G" />
-            </filter>
-          </defs>
-          <rect x="0" y="0" width="1440" height="55" fill="rgb(8,10,14)" filter="url(#tornEdgeFilter)" />
-        </svg>
+      {/* Our Firm — image/text intro. No drawn edge with the dark offer band
+          above: both sections' background shifts dark → light as you scroll
+          through the boundary (see useScrollColorFade in Home above). */}
+      <section className="firm-section scroll-fade-lower" ref={firmRef}>
         <div className="container">
           <div className={`firm-grid reveal-section ${firmVisible ? 'revealed' : ''}`}>
             <div className="firm-copy">
@@ -352,7 +350,7 @@ const Home = () => {
       </section>
 
       {/* Sneak Peek at Our Portfolio — bordered logo-wall grid of holdings */}
-      <section className="portfolio-peek-section" ref={portfolioRef}>
+      <section className="portfolio-peek-section scroll-fade-upper" ref={portfolioRef}>
         <div className="container">
           <div className={`section-header reveal-section ${portfolioVisible ? 'revealed' : ''}`}>
             <div className="about-intro-eyebrow" style={{ justifyContent: 'center' }}>
@@ -417,25 +415,17 @@ const Home = () => {
 
       {/* Get Started — final full-bleed CTA, merges straight into the
           footer below (see Footer.jsx) using the same building photo so
-          there's no seam between them. Organic torn-edge transition up top
-          (same feTurbulence technique as .torn-divider) instead of a
-          plain gradient bleed, since the light Insights section sits
-          directly above it now. */}
+          there's no seam between them. The light portfolio section above
+          fades to dark as you scroll into this one (useScrollColorFade),
+          and a solid-to-clear gradient at the top of the photo picks up
+          that same dark so the join has no edge. */}
       <section
-        className="dark-band local-cta-section final-cta-section"
+        className="dark-band local-cta-section final-cta-section scroll-fade-lower"
         ref={finalCtaRef}
         style={{ backgroundImage: "url('/images/service-building.jpg')", backgroundAttachment: 'fixed' }}
       >
-        <svg className="torn-divider" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <filter id="tornEdgeFilterInsights" x="-20%" y="-50%" width="140%" height="200%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="27" result="noise" />
-              <feDisplacementMap in="SourceGraphic" in2="noise" scale="55" xChannelSelector="R" yChannelSelector="G" />
-            </filter>
-          </defs>
-          <rect x="0" y="0" width="1440" height="55" fill="rgb(255,255,255)" filter="url(#tornEdgeFilterInsights)" />
-        </svg>
         <div className="local-cta-scrim"></div>
+        <div className="final-cta-top-fade" aria-hidden="true"></div>
         <div className={`container local-cta-inner reveal-section ${finalCtaVisible ? 'revealed' : ''}`}>
           <div className="about-intro-eyebrow">
             <Sparkles className="w-4 h-4" />
