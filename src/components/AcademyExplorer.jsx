@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Lock, CheckCircle2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Lock, CheckCircle2, Lightbulb } from 'lucide-react';
 import {
   academyCategories, chartPatterns, chartPatternTypes,
   technicalIndicators, indicatorCategories,
   priceActionTools, priceActionCategories,
+  marketConcepts, marketConceptCategories,
 } from '../lib/academyData';
+import { patternIllustrations } from '../lib/patternIllustrations';
 import PatternIllustration from './PatternIllustration';
 
 const difficultyTagClass = {
@@ -12,6 +14,50 @@ const difficultyTagClass = {
   Intermediate: 'academy-tag academy-tag--intermediate',
   Advanced: 'academy-tag academy-tag--advanced',
 };
+
+// Renders a long-form entry's `content` blocks (see academyData.js):
+// strings are paragraphs, { heading } is a subsection heading, { example }
+// is a highlighted worked example, and objects with `levels` are labeled
+// reference lists.
+const ContentBlocks = ({ blocks }) => (
+  <div className="academy-content">
+    {blocks.map((block, i) => {
+      if (typeof block === 'string') {
+        return <p key={i} className="academy-detail-desc">{block}</p>;
+      }
+      if (block.heading) {
+        return <h3 key={i} className="academy-content-heading">{block.heading}</h3>;
+      }
+      if (block.example) {
+        return (
+          <div key={i} className="academy-example">
+            <span className="academy-example-label">
+              <Lightbulb className="w-3.5 h-3.5" />
+              Example
+            </span>
+            <p>{block.example}</p>
+          </div>
+        );
+      }
+      return (
+        <div key={i} className="academy-levels">
+          {block.title && <h3 className="academy-levels-title">{block.title}</h3>}
+          {block.intro && <p className="academy-levels-intro">{block.intro}</p>}
+          <dl className="academy-levels-list">
+            {block.levels.map((level) => (
+              <div key={level.label} className="academy-level">
+                <dt className={`academy-level-label academy-level-label--${level.tone || 'neutral'}`}>
+                  {level.label}
+                </dt>
+                <dd className="academy-level-text">{level.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      );
+    })}
+  </div>
+);
 
 const buildSections = () => academyCategories.map((cat) => {
   if (cat.id === 'chart-patterns') {
@@ -38,6 +84,15 @@ const buildSections = () => academyCategories.map((cat) => {
       groups: priceActionCategories.map((c) => ({
         label: c,
         items: priceActionTools.filter((i) => i.category === c).map((i) => ({ ...i, kind: 'tool' })),
+      })),
+    };
+  }
+  if (cat.id === 'market-concepts') {
+    return {
+      ...cat,
+      groups: marketConceptCategories.map((c) => ({
+        label: c,
+        items: marketConcepts.filter((i) => i.category === c).map((i) => ({ ...i, kind: 'concept' })),
       })),
     };
   }
@@ -161,12 +216,24 @@ const AcademyExplorer = ({ defaultCategoryId = 'chart-patterns' }) => {
             const owningGroup = activeCategory.groups.find((g) => g.label === selected.groupLabel);
             const relatedItems = (owningGroup?.items || []).filter((item) => item.id !== selected.id);
 
+            // Long-form entries (multi-paragraph content or a real chart
+            // image) stack the figure above full-width text; short entries
+            // keep the side-by-side illustration + summary split.
+            const longForm = Boolean(selected.content || selected.image);
+            const hasIllustration = Boolean(patternIllustrations[selected.id]);
+
             return (
               <div className="academy-detail-panel" key={selected.id}>
-                <div className="academy-detail-grid">
-                  <div className="pattern-illustration-frame">
-                    <PatternIllustration patternId={selected.id} />
-                  </div>
+                <div className={`academy-detail-grid ${longForm ? 'academy-detail-grid--stacked' : ''}`}>
+                  {selected.image ? (
+                    <figure className="academy-detail-figure">
+                      <img src={selected.image} alt={selected.imageAlt || selected.name} loading="lazy" />
+                    </figure>
+                  ) : hasIllustration && (
+                    <div className="pattern-illustration-frame">
+                      <PatternIllustration patternId={selected.id} />
+                    </div>
+                  )}
                   <div className="academy-detail-body">
                     <div className="academy-detail-breadcrumb">
                       {selected.categoryTitle}
@@ -184,7 +251,11 @@ const AcademyExplorer = ({ defaultCategoryId = 'chart-patterns' }) => {
                       )}
                     </div>
                     <h2 className="academy-detail-title">{selected.name}</h2>
-                    <p className="academy-detail-desc">{selected.description || selected.desc}</p>
+                    {selected.content ? (
+                      <ContentBlocks blocks={selected.content} />
+                    ) : (
+                      <p className="academy-detail-desc">{selected.description || selected.desc}</p>
+                    )}
                     {selected.keyPoints && selected.keyPoints.length > 0 && (
                       <ul className="academy-keypoints">
                         {selected.keyPoints.map((point) => (

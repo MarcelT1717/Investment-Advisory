@@ -59,8 +59,8 @@ const Insights = () => {
                 Understand What the Data Is Telling You
               </h2>
               <p className="about-intro-desc">
-                Learn how indicators such as the ADX, RSI, MACD, moving averages, and volume can
-                be used to measure trend strength, momentum, and changing market conditions — like
+                Learn how indicators such as the ADX, moving averages, and Bollinger Bands can
+                be used to measure trend strength, volatility, and changing market conditions — like
                 the ADX crossover shown here signaling a shift from ranging to trending.
               </p>
               <Link to="/insights/market-intelligence" className="about-intro-link">
